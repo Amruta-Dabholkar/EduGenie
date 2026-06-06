@@ -53,7 +53,7 @@
 - **Database:** MySQL (hosted on Aiven Cloud)
 - **Frontend:** HTML, CSS, JavaScript
 - **Auth:** bcrypt, Flask sessions
-- **Deployment:** PythonAnywhere
+- **Deployment:** Render
 
 ---
 
