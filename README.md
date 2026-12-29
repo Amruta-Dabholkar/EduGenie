@@ -15,20 +15,26 @@
 
 ## 📸 Screenshots
 
-### 🏠 Home Page
-![Home](screenshots/home.png)
+### 🏠 Dashboard
+![Dashboard](screenshots/dashboard.png)
 
-### ✨ Features Overview
+### ✨ Features
 ![Features](screenshots/features.png)
 
 ### 🔄 How It Works
 ![How It Works](screenshots/how-it-works.png)
 
-### 🔐 Register / Login
-![Register](screenshots/register.png)
-
 ### 📚 AI Study Notes
 ![Study Notes](screenshots/study-notes.png)
+
+### 🎯 MCQ Quiz
+![Quiz](screenshots/quiz.png)
+
+### 📊 Quiz History
+![Quiz History](screenshots/quiz-history.png)
+
+### 💬 Doubt Solver
+![Doubt Solver](screenshots/doubt-solver.png)
 
 ---
 
