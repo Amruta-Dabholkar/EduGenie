@@ -1,15 +1,15 @@
 # 🧞 EduGenie — AI Study Companion
 
-![Python](https://img.shields.io/badge/Python-3.10-blue?style=flat&logo=python)
-![Flask](https://img.shields.io/badge/Flask-2.x-black?style=flat&logo=flask)
-![Groq](https://img.shields.io/badge/Groq-LLaMA_3.3-orange?style=flat)
-![MySQL](https://img.shields.io/badge/MySQL-Aiven_Cloud-blue?style=flat&logo=mysql)
+![Python](https://img.shields.io/badge/Python-3.10+-blue?style=flat&logo=python)
+![Flask](https://img.shields.io/badge/Flask-3.0-black?style=flat&logo=flask)
+![Groq](https://img.shields.io/badge/Groq-GPT--OSS_120B-orange?style=flat)
+![MySQL](https://img.shields.io/badge/MySQL-TiDB_Cloud-blue?style=flat&logo=mysql)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat)
 ![Status](https://img.shields.io/badge/Status-Live-brightgreen?style=flat)
 
-> An AI-powered web application that transforms any textbook PDF into an intelligent, interactive study experience — with summaries, MCQ quizzes, and a hallucination-free chatbot.
+> An AI-powered web application that turns a textbook PDF into an interactive study experience, with summaries, MCQ quizzes and a doubt solver.
 
-
+**Live demo:** https://edugenie-hiw6.onrender.com (the first load can take about a minute on the free plan)
 
 ---
 
@@ -36,21 +36,21 @@
 
 | Feature | Description |
 |---|---|
-| 📄 **PDF Upload** | Upload any textbook PDF and extract text instantly |
-| 🧠 **AI Summarization** | Get concise, context-aware summaries of your study material |
+| 📄 **PDF Upload** | Upload a textbook PDF and extract its text |
+| 🧠 **AI Summarization** | Get a summary, key points and definitions |
 | ❓ **MCQ Quiz Generator** | Auto-generate multiple choice questions for self-assessment |
-| 🤖 **Chatbot Doubt Solver** | Ask questions — answered strictly from your document (no hallucinations) |
-| 📊 **Progress Analytics** | Track quiz scores and performance trends on your dashboard |
-| 🔐 **Secure Auth** | Register & login with bcrypt-hashed passwords and Flask session management |
+| 🤖 **Doubt Solver** | Ask questions and get answers based on your uploaded document |
+| 📊 **Quiz History** | Review your past quiz scores |
+| 🔐 **Authentication** | Register and log in with bcrypt-hashed passwords and Flask sessions |
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **Backend:** Python, Flask
-- **AI Engine:** Groq API (LLaMA 3.3 70B Versatile)
+- **AI Engine:** Groq API (`openai/gpt-oss-120b`)
 - **PDF Parsing:** PyPDF2
-- **Database:** MySQL (hosted on Aiven Cloud)
+- **Database:** MySQL-compatible TiDB Cloud
 - **Frontend:** HTML, CSS, JavaScript
 - **Auth:** bcrypt, Flask sessions
 - **Deployment:** Render
@@ -81,18 +81,19 @@ DB_PORT=your_port
 DB_NAME=your_db_name
 DB_USER=your_username
 DB_PASSWORD=your_password
-DB_SSL=true
+DB_SSL=false
+# For a hosted database that needs SSL, set DB_SSL=true.
+# On Windows, also set DB_SSL_CA to the path of your CA certificate.
 
 SECRET_KEY=your_flask_secret_key
 FLASK_ENV=development
 ```
 
-> Get your free Groq API key at [console.groq.com](https://console.groq.com)
+> Create a Groq API key at [console.groq.com](https://console.groq.com)
 
 ### 4. Set up the database
-```bash
-mysql -u your_user -p your_db < schema.sql
-```
+
+Create an empty database with the name you used for `DB_NAME`. The app creates its tables on startup.
 
 ### 5. Run the app
 ```bash
@@ -108,9 +109,9 @@ Visit `http://localhost:5000` in your browser.
 ```
 EduGenie/
 ├── engine/
-│   ├── ai_bot.py        # Groq API integration (summarization, MCQ, chatbot)
-│   ├── db.py            # MySQL database connection & queries
-│   ├── pdf_parser.py    # PDF text extraction using PyPDF2
+│   ├── ai_bot.py        # Groq API integration (notes, MCQ, doubt solver)
+│   ├── db.py            # Database connection and queries
+│   ├── pdf_parser.py    # PDF text extraction
 │   └── __init__.py
 ├── static/
 │   ├── css/             # Stylesheets
@@ -128,9 +129,16 @@ EduGenie/
 
 ## 🔒 Security
 
-- All API keys and database credentials stored in `.env` (never committed)
-- Passwords hashed using `bcrypt`
-- User sessions managed securely via Flask
+- API keys and database credentials are read from environment variables
+- Passwords are hashed using `bcrypt`
+- User sessions are managed with Flask
+
+---
+
+## ⚠️ Limitations
+
+- Notes, quizzes and document-based answers use only the first 5,000 characters of a PDF
+- AI-generated content can contain mistakes, so check important answers against your textbook
 
 ---
 
