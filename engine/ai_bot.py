@@ -1,11 +1,11 @@
+import os
 import json
 import re
 from groq import Groq
 
-GROQ_API_KEY = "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"
-MODEL_NAME = "llama-3.3-70b-versatile"
+MODEL_NAME = "openai/gpt-oss-120b"
 
-client = Groq(api_key=GROQ_API_KEY)
+client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
 def _call_groq(prompt):
     try:
@@ -13,9 +13,10 @@ def _call_groq(prompt):
             model=MODEL_NAME,
             messages=[{"role": "user", "content": prompt}],
             temperature=0.7,
-            max_tokens=2048
+            max_tokens=4096,
+            reasoning_effort="low"
         )
-        return response.choices[0].message.content.strip()
+        return (response.choices[0].message.content or "").strip()
     except Exception as e:
         print(f"[AI ERROR] Groq call failed: {e}")
         return ""
@@ -27,13 +28,13 @@ def generate_notes(text):
 - key_definitions (list of objects with 'term' and 'definition')
 Return ONLY valid JSON, no markdown, no code fences.
 Content: {text[:5000]}"""
-    raw = _call_groq(prompt).replace("```json","").replace("```","").strip()
+    raw = _call_groq(prompt)
     try:
         match = re.search(r"\{.*\}", raw, re.DOTALL)
         if match:
             return json.loads(match.group())
-    except:
-        pass
+    except json.JSONDecodeError as e:
+        print(f"[AI ERROR] Bad notes JSON: {e}")
     return {"summary": "Could not generate notes.", "key_points": [], "key_definitions": []}
 
 def generate_quiz(text, num_questions=5):
@@ -41,13 +42,13 @@ def generate_quiz(text, num_questions=5):
 Each item must have: question, options (A/B/C/D), answer.
 Return ONLY valid JSON array, no markdown, no code fences.
 Content: {text[:5000]}"""
-    raw = _call_groq(prompt).replace("```json","").replace("```","").strip()
+    raw = _call_groq(prompt)
     try:
         match = re.search(r"\[.*\]", raw, re.DOTALL)
         if match:
             return json.loads(match.group())
-    except:
-        pass
+    except json.JSONDecodeError as e:
+        print(f"[AI ERROR] Bad quiz JSON: {e}")
     return [{"question": "Could not generate quiz.", "options": {}, "answer": ""}]
 
 def answer_doubt(context_text, question):
@@ -57,6 +58,3 @@ def answer_doubt(context_text, question):
         prompt = f"Answer this question clearly: {question}"
     answer = _call_groq(prompt)
     return answer if answer else "Sorry, could not generate answer."
-
-#**Step 4:** Press `Ctrl+S`, restart:
-#C:/Users/lenovo/AppData/Local/Programs/Python/Python310/python.exe app.py
