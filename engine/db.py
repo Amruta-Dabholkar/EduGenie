@@ -5,35 +5,21 @@ from mysql.connector import Error
 
 
 def get_connection():
-    """
-    Create and return a MySQL connection using env variables.
-    Supports Aiven MySQL which requires SSL.
-    Set DB_SSL=true in your .env when using Aiven.
-    """
-    use_ssl = os.getenv("DB_SSL", "false").lower() == "true"
-    ssl_ca  = os.getenv("DB_SSL_CA", "")        # path to Aiven CA cert (optional)
-
+    """Create a MySQL connection using environment variables."""
     config = dict(
-        host     = os.getenv("DB_HOST",     "mysql-252ed608-amrutadabholkar9404-653c.j.aivencloud.com"),
-        port     = int(os.getenv("DB_PORT", "12077")),
-        database = os.getenv("DB_NAME",     "defaultdb"),
-        user     = os.getenv("DB_USER",     "avnadmin"),
-        password = os.getenv("DB_PASSWORD", "AVNS_-3vSppp1LeNQphfDVWU"),
+        host     = os.environ["DB_HOST"],
+        port     = int(os.getenv("DB_PORT", "4000")),
+        database = os.environ["DB_NAME"],
+        user     = os.environ["DB_USER"],
+        password = os.environ["DB_PASSWORD"],
     )
 
-    if use_ssl:
-        if ssl_ca and os.path.exists(ssl_ca):
-            # Use provided CA certificate (recommended for Aiven)
-            config["ssl_ca"]       = ssl_ca
-            config["ssl_verify_cert"] = True
-        else:
-            # Aiven enforces SSL but no local CA file — disable cert verification
-            config["ssl_disabled"] = False
-            config["ssl_verify_cert"] = False
-            config["ssl_verify_identity"] = False
+    if os.getenv("DB_SSL", "false").lower() == "true":
+        config["ssl_ca"] = os.getenv("DB_SSL_CA") or "/etc/ssl/certs/ca-certificates.crt"
+        config["ssl_verify_cert"] = True
+        config["ssl_verify_identity"] = True
 
     return mysql.connector.connect(**config)
-
 
 def init_db():
     """
